@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Avatar Club</title>
+<style>
+/* avatar styles */
+*{box-sizing:border-box}
+body{margin:0;background:#fffcf8;color:#684336;font:500 15px system-ui,sans-serif}
+button,a,input{font:inherit;color:inherit}
+button,a{cursor:pointer;text-decoration:none}
+button{background:none;border:0;padding:0}
+:focus-visible{outline:3px solid #bf7a57;outline-offset:3px}
+header{background:white;border-bottom:1px solid #eadfd6}
+.bar,main{width:min(1180px,91%);margin:auto}
+.bar,.row,.pill,.brand,figcaption,nav{display:flex;align-items:center;gap:10px}
+.bar{height:80px}
+.brand{font-size:23px;font-weight:850;letter-spacing:-1px;margin-right:auto}
+.brand svg{transform:rotate(-12deg)}
+.icon{width:19px;height:19px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.pill{border:1px solid #eadfd6;border-radius:24px;padding:0 16px;height:42px;background:white;font-size:14px;font-weight:600;justify-content:center;white-space:nowrap}
+.pill:hover,.pill[aria-pressed=true]{color:#864e38;background:#fff0e3;border-color:#ffcaa5}
+.primary,.primary:hover{color:white;background:#864e38;border-color:transparent}
+.primary:hover{background:#684336}
+button:disabled{opacity:.5;cursor:default}
+.row{margin:48px 0 26px;justify-content:space-between}
+h1{font-size:clamp(32px,4vw,48px);letter-spacing:-.05em;line-height:1.12;margin:0;font-weight:800}
+label{position:relative;display:flex;align-items:center;color:#775f54}
+label svg{position:absolute;left:16px}
+input{width:282px;height:46px;border:1px solid #eadfd6;border-radius:24px;background:white;padding:0 16px 0 45px;color:#684336}
+nav{flex-wrap:wrap;gap:8px}
+nav button.pill{padding:0 13px}
+nav button[aria-pressed=true]{background:#684336;color:white;border-color:transparent}
+nav img{width:25px;height:25px;border-radius:50%}
+.round .tile,.round .art,.round .art>*{border-radius:50%}
+.tools{display:flex;align-items:center;justify-content:space-between;margin:22px 0 14px}
+#round{height:36px;font-size:13px}
+#count{color:#775f54;font-size:14px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px}
+figure{margin:0;min-width:0}
+.tile,.art,.art>*{display:block;width:100%;aspect-ratio:1;border-radius:22px}
+.art{overflow:hidden;background:#fff6e6}
+.art>*{height:100%}
+.tile{transition:transform .18s,box-shadow .18s}
+.tile:hover{transform:translateY(-3px);box-shadow:0 7px 15px #34234f17}
+figcaption{padding:5px 1px 0 6px;justify-content:space-between;font-weight:650}
+figcaption span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.heart,.close{display:grid;place-items:center;width:36px;height:36px;color:#886c60;flex:none;border-radius:50%}
+.heart:hover,.close:hover{background:#fff0e3;color:#864e38}
+.heart[aria-pressed=true] svg{fill:#f66784;color:#cf3457}
+#more,#reset{margin:30px auto}
+[hidden]{display:none!important}
+#empty{text-align:center;padding:56px 0}
+dialog{border:none;border-radius:30px;width:min(380px,92vw);padding:22px;color:inherit}
+dialog::backdrop{background:#201c38a1}
+.close{position:absolute;right:32px;top:32px;background:white;color:#684336}
+h2{font-size:23px;letter-spacing:-.6px;overflow-wrap:anywhere}
+footer{padding:40px 0;text-align:center;color:#775f54;font-size:13px}
+footer a{text-decoration:underline}
+@media(max-width:700px){
+.bar{height:68px;gap:6px}.brand{font-size:18px;gap:5px}.brand svg{width:30px}
+.bar .pill{padding:0 10px;gap:6px}.bar span{display:none}
+.row{margin:29px 0 17px;align-items:stretch;flex-direction:column;gap:18px}
+input{width:100%}#grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:13px}
+nav{flex-wrap:nowrap;overflow-x:auto;padding:5px;margin:0 -5px}
+#count{margin:16px 0 12px}figcaption{font-size:14px}
+}
+@media(prefers-reduced-motion:reduce){.tile:hover{transform:none}.tile{transition:none}}
+</style>
+<header><div class="bar">
+<div class="brand"><svg width="40" height="40" viewBox="0 0 40 40" aria-hidden="true"><rect x="2" y="2" width="36" height="36" rx="14" fill="#ffcaa5" stroke="currentColor" stroke-width="2.5"/><path d="M14 13v4m12-4v4M11 23q9 12 18 0" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="3"/></svg>Avatar Club</div>
+<button class="pill" id="saved" aria-label="Favorites"></button>
+<button class="pill primary" id="shuffle" aria-label="Surprise me"></button>
+</div></header>
+<main>
+<div class="row"><h1>Choose your avatar</h1><label><input type="search" placeholder="Search by name or style" aria-label="Search by name or style"></label></div>
+<nav aria-label="Avatar styles"></nav>
+<div class="tools"><div id="count" role="status"></div>
+<button class="pill" id="round" aria-pressed="false">Circle preview</button></div>
+<div id="grid"></div>
+<div id="empty" hidden><h2></h2><button class="pill" id="reset">Show all avatars</button></div>
+<button id="more" class="pill">Show more</button>
+<footer><a id="other"></a> · Artwork by <a href="https://www.dicebear.com/">DiceBear</a> · License details in each DiceBear SVG</footer>
+</main>
+<dialog aria-labelledby="name">
+<div class="art"></div>
+<button class="close" aria-label="Close preview"></button>
+<h2 id="name"></h2>
+<a class="primary pill" download></a>
+</dialog>
+<script>
+const catalog = /* catalog */{};
+const labels = {people:"People", creatures:"Creatures", matrix:"Matrix", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
+const $ = selector => document.querySelector(selector);
+const paths = {
+  heart:"M20.5 5.5a5.4 5.4 0 0 0-7.6 0L12 6.4l-.9-.9a5.4 5.4 0 0 0-7.6 7.6L12 21l8.5-7.9a5.4 5.4 0 0 0 0-7.6Z",
+  shuffle:"M3 6h2q3 0 7 6t7 6h2m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3",
+  search:"M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0Zm-2 5 6 6",
+  all:"M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z",
+  close:"M6 6l12 12M6 18 18 6", download:"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5"
+};
+const icon = key => `<svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[key]}"/></svg>`;
+$("#round").onclick=()=>{
+  $("#round").setAttribute("aria-pressed",document.body.classList.toggle("round"));
+};
+const styles = Object.keys(catalog);
+const groups = styles.map(style => catalog[style].map(item => ({
+  ...item, style, url:"avatars/"+style+"/"+encodeURIComponent(item.file ?? item.name)+".svg"
+})));
+// Interleave styles with different starting points to avoid rows of identical names.
+const all = [];
+const queues = groups.map((group,j)=>{
+  const offset = styles[j]==="matrix" ? 0 : (j*13)%group.length;
+  return group.slice(offset).concat(group.slice(0,offset));
+});
+const order = catalog.people ? ["people","creatures","matrix","people","creatures"] : styles;
+while(queues.some(queue=>queue.length)){
+  for(const style of order){
+    const item = queues[styles.indexOf(style)].shift();
+    if(item) all.push(item);
+  }
+}
+const input=$("input"), grid=$("#grid"), modal=$("dialog"), saved=$("#saved");
+let favorites=new Set(), onlySaved=false, current="", matches=[], shown=0;
+try { favorites=new Set(JSON.parse(localStorage.getItem("avatarFavorites") || "[]")) } catch {}
+$("#other").href=catalog.people?"dicebear.html":"index.html";
+$("#other").textContent=catalog.people?"More colorful avatars":"Simple avatars";
+if(!catalog.people) $("h1").textContent="DiceBear avatars";
+$("label").insertAdjacentHTML("afterbegin",icon("search"));
+$("#shuffle").innerHTML=icon("shuffle")+"Surprise me";
+$(".close").innerHTML=icon("close");
+$(".close").onclick=()=>modal.close();
+$("dialog a").innerHTML=icon("download")+"Download SVG";
+function updateSaved(){
+  saved.innerHTML=icon("heart")+'<span>Favorites</span>'+all.filter(a=>favorites.has(a.url)).length;
+  saved.setAttribute("aria-pressed",onlySaved);
+}
+function heart(button,a){
+  const active=favorites.has(a.url);
+  button.innerHTML=icon("heart");
+  button.setAttribute("aria-label","Favorite "+a.name+" · "+labels[a.style]);
+  button.setAttribute("aria-pressed",active);
+  button.onclick=()=>{
+    if(active) favorites.delete(a.url); else favorites.add(a.url);
+    try {localStorage.setItem("avatarFavorites",JSON.stringify([...favorites]))} catch {}
+    if(onlySaved) render(shown);
+    else { updateSaved(); heart(button,a) }
+  };
+}
+function art(a){
+  return a.svg || `<img alt="" src="${a.url}">`;
+}
+function preview(a){
+  $("dialog .art").innerHTML=art(a);
+  $("#name").textContent=a.name+" · "+labels[a.style];
+  $("dialog a").href=a.url;
+  $("dialog a").download=a.style+"-"+(a.file??a.name)+".svg";
+  modal.showModal();
+}
+function append(amount){
+  for(const a of matches.slice(shown,shown+amount)){
+    const card=document.createElement("figure");
+    card.innerHTML='<button class="tile"><span class="art">'+art(a)+'</span></button><figcaption><span></span><button class="heart"></button></figcaption>';
+    const tile=card.querySelector(".tile");
+    tile.setAttribute("aria-label","Preview "+a.name+" · "+labels[a.style]);
+    tile.onclick=()=>preview(a);
+    card.querySelector("figcaption span").textContent=a.name;
+    heart(card.querySelector(".heart"),a);
+    grid.append(card);
+    shown++;
+  }
+  $("#more").hidden=shown>=matches.length;
+}
+function render(amount=48){
+  const query=input.value.trim().toLowerCase();
+  const source=current ? groups[styles.indexOf(current)] : all;
+  matches=source.filter(a=>(!onlySaved||favorites.has(a.url))&&
+    (a.name+" "+labels[a.style]+" "+a.style).toLowerCase().includes(query));
+  for(const b of $("nav").children) b.setAttribute("aria-pressed",b.dataset.style===current);
+  updateSaved();
+  $("#count").textContent=matches.length+(onlySaved?" favorite":" avatar")+(matches.length===1?"":"s");
+  $("#empty").hidden=!!matches.length;
+  $("#empty h2").textContent=onlySaved&&!query&&!current?"Tap a heart to save an avatar here":"No matches";
+  $("#shuffle").disabled=!matches.length;
+  grid.replaceChildren();
+  shown=0;
+  append(amount);
+}
+["",...styles].forEach((style,i)=>{
+  const b=document.createElement("button");
+  b.className="pill";
+  b.dataset.style=style;
+  b.innerHTML=style?`<img alt="" src="${groups[i-1][0].url}">${labels[style]}`:icon("all")+"All";
+  b.onclick=()=>{current=style;render()};
+  $("nav").append(b);
+});
+function reset(showSaved){
+  onlySaved=showSaved;
+  current=input.value="";
+  $("nav").scrollLeft=0;
+  render();
+}
+saved.onclick=()=>reset(!onlySaved);
+$("#reset").onclick=()=>reset(false);
+$("#more").onclick=()=>append(48);
+$("#shuffle").onclick=()=>preview(matches[Math.floor(Math.random()*matches.length)]);
+input.oninput=()=>render();
+render();
+</script>
+</html>

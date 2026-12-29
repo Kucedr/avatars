@@ -1,20 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="a" role="img" aria-label="Nash"><style>.a *{transform-box:fill-box}.a .hd{transform-box:view-box;transform-origin:50px 84px}
-.bd,.t,.el,.er,.h{transform-origin:50% 100%}.e,.ry{transform-origin:50% 50%}
-.hw{transform:translateY(36px);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.bd,.t,.el,.er{transform-origin:50% 100%}.e{transform-origin:50% 50%}
 .a:hover .bd{animation:bob .8s ease-in-out infinite}.a:hover .hd{animation:tilt 1.6s ease-in-out infinite}
-.a:hover .e{animation:blink 1.6s .1s infinite}.a:hover .p{animation:look 1.6s ease-in-out infinite}
-.a:hover .br{animation:brow 1.6s ease-in-out infinite}.a:hover .t{animation:wob .5s ease-in-out infinite alternate}
+.a:hover .e{animation:blink 1.6s .1s infinite}
+.a:hover .t{animation:wob .5s ease-in-out infinite alternate}
 .a:hover .el{animation:twL .9s infinite}.a:hover .er{animation:twR .9s .15s infinite}
-.a:hover .hw{transform:none}.a:hover .h{animation:wave .35s ease-in-out infinite alternate}
-.a:hover .bg{animation:drift 2s linear infinite}.a:hover .ry{animation:spin 10s linear infinite}
 @keyframes bob{0%,100%{transform:none}25%{transform:scale(1.05,.95)}60%{transform:translateY(-4px) scale(.97,1.03)}}
 @keyframes tilt{0%,100%{transform:none}30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
 @keyframes blink{0%,8%,14%,100%{transform:none}11%{transform:scaleY(.1)}}
-@keyframes look{0%,100%{transform:none}30%,45%{transform:translateX(-2px)}70%,85%{transform:translateX(2px)}}
-@keyframes brow{0%,100%{transform:none}20%,40%{transform:translateY(-2.5px)}}
 @keyframes wob{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
 @keyframes twL{0%,60%,100%{transform:none}70%{transform:rotate(-14deg)}80%{transform:rotate(4deg)}}
 @keyframes twR{0%,60%,100%{transform:none}70%{transform:rotate(14deg)}80%{transform:rotate(-4deg)}}
-@keyframes wave{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
-@keyframes drift{to{transform:translate(-10px,-10px)}}@keyframes spin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.a *{animation:none!important;transition:none!important}}</style><rect width="100" height="100" fill="#f3f0ff"/><defs><pattern id="p1bi04p7" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M-1 1l2-2M0 10L10 0M9 11l2-2" stroke="#1d1b2c" stroke-width="2.2"/></pattern></defs><g class="bg"><rect x="-10" y="-10" width="130" height="130" fill="url(#p1bi04p7)" opacity="0.08"/></g><g class="bd"><path d="M22 112V60a28 28 0 0 1 56 0v52z" transform="translate(4 2)" fill="#1d1b2c" opacity=".14"/><path d="M22 112V60a28 28 0 0 1 56 0v52z" fill="#69db7c" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="50" cy="104" rx="20" ry="16" fill="#adebb7" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(50 62)"><g class="e"><circle cx="-11" r="7" fill="#fff" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="11" r="7" fill="#fff" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g class="p"><circle cx="-10" cy="1" r="3.3" fill="#1d1b2c"/><circle cx="12" cy="1" r="3.3" fill="#1d1b2c"/><circle cx="-9" r="1" fill="#fff"/><circle cx="13" r="1" fill="#fff"/></g></g><path d="M-8 10q8 6 16 0" fill="none" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><path d="M-4.5 11.8l1.5 3.6 1.5-3.2zM4.5 11.8l-1.5 3.6-1.5-3.2z" fill="#fff" stroke="#1d1b2c" stroke-width="1.2" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>
+@media (prefers-reduced-motion:reduce){.a *{animation:none!important;transition:none!important}}</style><rect width="100" height="100" fill="#ffda93"/><g class="bd"><g class="t"><path d="M50 28V16" stroke="#684336" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/><path d="M50 16c-2-8-10-10-14-8 2 6 8 9 14 8zM50 16c2-8 10-10 14-8-2 6-8 9-14 8z" fill="#684336" stroke="#684336" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g>
+    <ellipse cx="50" cy="111" rx="33" ry="36" fill="#ffda93" stroke="#684336" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M10 58C10 35 26 22 50 22S90 35 90 58Q90 87 50 87T10 58Z" fill="#fff6e6" stroke="#684336" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+    <g transform="translate(50 49) rotate(0)"><g class="e" fill="#684336"><circle cx="-12" r="4"/><circle cx="-13" cy="-1" r="1.1" fill="#fff6e6"/><circle cx="12" r="4"/><circle cx="11" cy="-1" r="1.1" fill="#fff6e6"/></g><path d="M-7 12q3 6 7 0q4 6 7 0" fill="none" stroke="#684336" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>
