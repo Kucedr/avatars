@@ -4,7 +4,6 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Avatar Club</title>
 <style>
-/* avatar styles */
 *{box-sizing:border-box}
 body{margin:0;background:#fffcf8;color:#684336;font:500 15px system-ui,sans-serif}
 button,a,input{font:inherit;color:inherit}
@@ -82,7 +81,7 @@ nav{flex-wrap:nowrap;overflow-x:auto;padding:5px;margin:0 -5px}
 <div id="grid"></div>
 <div id="empty" hidden><h2></h2><button class="pill" id="reset">Show all avatars</button></div>
 <button id="more" class="pill">Show more</button>
-<footer><a id="other"></a><span id="credits"> · Artwork by <a href="https://www.dicebear.com/">DiceBear</a> · License details in each DiceBear SVG</span></footer>
+<footer><a id="other"></a> · <a href="https://www.dicebear.com/styles/squircles/">Squircles</a> &amp; <a href="https://www.dicebear.com/styles/landscape/">Landscape</a> by DiceBear<span id="credits"> · Artwork by <a href="https://www.dicebear.com/">DiceBear</a> · License details in each DiceBear SVG</span></footer>
 </main>
 <dialog aria-labelledby="name">
 <div class="art"></div>
@@ -94,7 +93,7 @@ nav{flex-wrap:nowrap;overflow-x:auto;padding:5px;margin:0 -5px}
 </dialog>
 <script>
 const catalog = /* catalog */{};
-const labels = {bots:"Bots", people:"People", creatures:"Creatures", matrix:"Matrix", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
+const labels = {squircles:"Squircles", landscape:"Landscape", bots:"Bots", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
 const $ = selector => document.querySelector(selector);
 const paths = {
   heart:"M20.5 5.5a5.4 5.4 0 0 0-7.6 0L12 6.4l-.9-.9a5.4 5.4 0 0 0-7.6 7.6L12 21l8.5-7.9a5.4 5.4 0 0 0 0-7.6Z",
@@ -109,28 +108,27 @@ $("#round").onclick=()=>{
 };
 const styles = Object.keys(catalog);
 const groups = styles.map(style => catalog[style].map(item => ({
-  ...item, style, url:"avatars/"+style+"/"+encodeURIComponent(item.file ?? item.name)+"."+(item.ext ?? "svg")
+  ...item, style, url:"avatars/"+style+(item.hover?"/hover/":"/")+encodeURIComponent(item.file ?? item.name)+"."+(item.ext ?? "svg")
 })));
 // Interleave styles with different starting points to avoid rows of identical names.
 const all = [];
 const queues = groups.map((group,j)=>{
-  const offset = styles[j]==="creatures" ? 13%group.length : catalog.people ? 0 : (j*13)%group.length;
+  const offset = catalog.bots ? 0 : (j*13)%group.length;
   return group.slice(offset).concat(group.slice(0,offset));
 });
-const order = catalog.people ? [...styles,"people","creatures"] : styles;
 while(queues.some(queue=>queue.length)){
-  for(const style of order){
-    const item = queues[styles.indexOf(style)].shift();
+  for(const queue of queues){
+    const item = queue.shift();
     if(item) all.push(item);
   }
 }
 const input=$("input"), grid=$("#grid"), modal=$("dialog"), saved=$("#saved");
 let favorites=new Set(), onlySaved=false, current="", matches=[], shown=0;
 try { favorites=new Set(JSON.parse(localStorage.getItem("avatarFavorites") || "[]")) } catch {}
-$("#other").href=catalog.people?"dicebear.html":"index.html";
-$("#other").textContent=catalog.people?"More colorful avatars":"Back to Avatar Club";
-$("#credits").hidden=!!catalog.people;
-if(!catalog.people) $("h1").textContent="DiceBear avatars";
+$("#other").href=catalog.bots?"dicebear.html":"index.html";
+$("#other").textContent=catalog.bots?"More colorful avatars":"Back to Avatar Club";
+$("#credits").hidden=!!catalog.bots;
+if(!catalog.bots) $("h1").textContent="DiceBear avatars";
 $("label").insertAdjacentHTML("afterbegin",icon("search"));
 $("#shuffle").innerHTML=icon("shuffle")+"Surprise me";
 $(".close").innerHTML=icon("close");
@@ -153,7 +151,7 @@ function heart(button,a){
   };
 }
 function art(a){
-  return a.svg || `<img alt="" src="${a.url}">`;
+  return `<img alt="" src="${a.url}">`;
 }
 function preview(a){
   const still=a.vector ? a.url.replace(/\.png$/, ".svg") : a.url;
@@ -162,13 +160,9 @@ function preview(a){
   $("#still").href=still;
   $("#still").download=a.style+"-"+a.file+".svg";
   const artwork=$("dialog .art");
-  // The same portrait can be inline in the grid and in the dialog.
-  const markup=art({...a,url:still});
-  artwork.innerHTML=a.style==="people"
-    ? markup.replaceAll('id="p','id="preview-p').replaceAll('url(#p','url(#preview-p')
-    : markup;
+  artwork.innerHTML=art({...a,url:still});
   artwork.onpointerenter=artwork.onpointerleave=artwork.onpointercancel=null;
-  if(a.animated) hoverBot(artwork,a.animated);
+  if(a.animated || a.hover) hoverAvatar(artwork,url);
   const original=$("#original");
   original.hidden=!a.vector;
   original.href=a.url;
@@ -183,9 +177,11 @@ function preview(a){
 const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
 // An SVG inside an img cannot receive pointer events. Target its effects
 // layer only while the surrounding artwork is hovered.
-function hoverBot(container, animated){
+function hoverAvatar(container, animated){
   const image=container.querySelector("img");
-  const still=image.src;
+  // Explicitly clear the SVG target when both states share the same file.
+  const src=image.getAttribute("src");
+  const still=src===animated ? src+"#still" : src;
   container.onpointerenter=event=>{
     if(event.pointerType!=="touch" && !reducedMotion.matches) image.src=animated+"#play";
   };
@@ -197,7 +193,7 @@ function append(amount){
     card.innerHTML='<button class="tile"><span class="art">'+art(a)+'</span></button><figcaption><span></span><button class="heart"></button></figcaption>';
     const tile=card.querySelector(".tile");
     tile.setAttribute("aria-label","Preview "+a.name+" · "+labels[a.style]);
-    if(a.animated) hoverBot(tile,a.animated);
+    if(a.animated || a.hover) hoverAvatar(tile,a.animated || a.url);
     tile.onclick=()=>preview(a);
     card.querySelector("figcaption span").textContent=a.name;
     heart(card.querySelector(".heart"),a);
