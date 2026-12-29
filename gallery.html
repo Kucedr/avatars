@@ -34,7 +34,8 @@ nav button[aria-pressed=true]{background:#684336;color:white;border-color:transp
 nav img{width:25px;height:25px;border-radius:50%}
 .round .tile,.round .art,.round .art>*{border-radius:50%}
 .tools{display:flex;align-items:center;justify-content:space-between;margin:22px 0 14px}
-#round{height:36px;font-size:13px}
+.tools{gap:6px;flex-wrap:wrap}
+#round{height:36px;padding:0 11px;font-size:13px}
 #count{color:#775f54;font-size:14px}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(158px,1fr));gap:22px}
 figure{margin:0;min-width:0}
@@ -52,6 +53,7 @@ figcaption span{white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
 [hidden]{display:none!important}
 #empty{text-align:center;padding:56px 0}
 dialog{border:none;border-radius:30px;width:min(380px,92vw);padding:22px;color:inherit}
+dialog a+a{margin-top:8px}
 dialog::backdrop{background:#201c38a1}
 .close{position:absolute;right:32px;top:32px;background:white;color:#684336}
 h2{font-size:23px;letter-spacing:-.6px;overflow-wrap:anywhere}
@@ -80,17 +82,19 @@ nav{flex-wrap:nowrap;overflow-x:auto;padding:5px;margin:0 -5px}
 <div id="grid"></div>
 <div id="empty" hidden><h2></h2><button class="pill" id="reset">Show all avatars</button></div>
 <button id="more" class="pill">Show more</button>
-<footer><a id="other"></a> · Artwork by <a href="https://www.dicebear.com/">DiceBear</a> · License details in each DiceBear SVG</footer>
+<footer><a id="other"></a><span id="credits"> · Artwork by <a href="https://www.dicebear.com/">DiceBear</a> · License details in each DiceBear SVG</span></footer>
 </main>
 <dialog aria-labelledby="name">
 <div class="art"></div>
 <button class="close" aria-label="Close preview"></button>
 <h2 id="name"></h2>
 <a class="primary pill" download></a>
+<a class="pill" id="still" download hidden>Still SVG</a>
+<a class="pill" id="original" download hidden>Original PNG</a>
 </dialog>
 <script>
 const catalog = /* catalog */{};
-const labels = {people:"People", creatures:"Creatures", matrix:"Matrix", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
+const labels = {bots:"Bots", people:"People", creatures:"Creatures", matrix:"Matrix", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
 const $ = selector => document.querySelector(selector);
 const paths = {
   heart:"M20.5 5.5a5.4 5.4 0 0 0-7.6 0L12 6.4l-.9-.9a5.4 5.4 0 0 0-7.6 7.6L12 21l8.5-7.9a5.4 5.4 0 0 0 0-7.6Z",
@@ -105,15 +109,15 @@ $("#round").onclick=()=>{
 };
 const styles = Object.keys(catalog);
 const groups = styles.map(style => catalog[style].map(item => ({
-  ...item, style, url:"avatars/"+style+"/"+encodeURIComponent(item.file ?? item.name)+".svg"
+  ...item, style, url:"avatars/"+style+"/"+encodeURIComponent(item.file ?? item.name)+"."+(item.ext ?? "svg")
 })));
 // Interleave styles with different starting points to avoid rows of identical names.
 const all = [];
 const queues = groups.map((group,j)=>{
-  const offset = styles[j]==="matrix" ? 0 : (j*13)%group.length;
+  const offset = styles[j]==="creatures" ? 13%group.length : catalog.people ? 0 : (j*13)%group.length;
   return group.slice(offset).concat(group.slice(0,offset));
 });
-const order = catalog.people ? ["people","creatures","matrix","people","creatures"] : styles;
+const order = catalog.people ? [...styles,"people","creatures"] : styles;
 while(queues.some(queue=>queue.length)){
   for(const style of order){
     const item = queues[styles.indexOf(style)].shift();
@@ -124,13 +128,14 @@ const input=$("input"), grid=$("#grid"), modal=$("dialog"), saved=$("#saved");
 let favorites=new Set(), onlySaved=false, current="", matches=[], shown=0;
 try { favorites=new Set(JSON.parse(localStorage.getItem("avatarFavorites") || "[]")) } catch {}
 $("#other").href=catalog.people?"dicebear.html":"index.html";
-$("#other").textContent=catalog.people?"More colorful avatars":"Simple avatars";
+$("#other").textContent=catalog.people?"More colorful avatars":"Back to Avatar Club";
+$("#credits").hidden=!!catalog.people;
 if(!catalog.people) $("h1").textContent="DiceBear avatars";
 $("label").insertAdjacentHTML("afterbegin",icon("search"));
 $("#shuffle").innerHTML=icon("shuffle")+"Surprise me";
 $(".close").innerHTML=icon("close");
 $(".close").onclick=()=>modal.close();
-$("dialog a").innerHTML=icon("download")+"Download SVG";
+
 function updateSaved(){
   saved.innerHTML=icon("heart")+'<span>Favorites</span>'+all.filter(a=>favorites.has(a.url)).length;
   saved.setAttribute("aria-pressed",onlySaved);
@@ -151,11 +156,40 @@ function art(a){
   return a.svg || `<img alt="" src="${a.url}">`;
 }
 function preview(a){
-  $("dialog .art").innerHTML=art(a);
+  const still=a.vector ? a.url.replace(/\.png$/, ".svg") : a.url;
+  const url=a.animated || still;
+  $("#still").hidden=!a.animated;
+  $("#still").href=still;
+  $("#still").download=a.style+"-"+a.file+".svg";
+  const artwork=$("dialog .art");
+  // The same portrait can be inline in the grid and in the dialog.
+  const markup=art({...a,url:still});
+  artwork.innerHTML=a.style==="people"
+    ? markup.replaceAll('id="p','id="preview-p').replaceAll('url(#p','url(#preview-p')
+    : markup;
+  artwork.onpointerenter=artwork.onpointerleave=artwork.onpointercancel=null;
+  if(a.animated) hoverBot(artwork,a.animated);
+  const original=$("#original");
+  original.hidden=!a.vector;
+  original.href=a.url;
+  original.download=a.style+"-"+a.file+".png";
   $("#name").textContent=a.name+" · "+labels[a.style];
-  $("dialog a").href=a.url;
-  $("dialog a").download=a.style+"-"+(a.file??a.name)+".svg";
+  $("dialog a").href=url;
+  const ext=a.vector ? "svg" : (a.ext ?? "svg");
+  $("dialog a").innerHTML=icon("download")+(a.animated?"Download animated SVG":"Download "+ext.toUpperCase());
+  $("dialog a").download=a.style+"-"+(a.file??a.name)+(a.animated?"-animated":"")+"."+ext;
   modal.showModal();
+}
+const reducedMotion=matchMedia("(prefers-reduced-motion: reduce)");
+// An SVG inside an img cannot receive pointer events. Target its effects
+// layer only while the surrounding artwork is hovered.
+function hoverBot(container, animated){
+  const image=container.querySelector("img");
+  const still=image.src;
+  container.onpointerenter=event=>{
+    if(event.pointerType!=="touch" && !reducedMotion.matches) image.src=animated+"#play";
+  };
+  container.onpointerleave=container.onpointercancel=()=>{image.src=still};
 }
 function append(amount){
   for(const a of matches.slice(shown,shown+amount)){
@@ -163,6 +197,7 @@ function append(amount){
     card.innerHTML='<button class="tile"><span class="art">'+art(a)+'</span></button><figcaption><span></span><button class="heart"></button></figcaption>';
     const tile=card.querySelector(".tile");
     tile.setAttribute("aria-label","Preview "+a.name+" · "+labels[a.style]);
+    if(a.animated) hoverBot(tile,a.animated);
     tile.onclick=()=>preview(a);
     card.querySelector("figcaption span").textContent=a.name;
     heart(card.querySelector(".heart"),a);
