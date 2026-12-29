@@ -140,7 +140,7 @@ if (!diceOnly) {
     const motion = vector && animateBot(file, readFileSync(source, 'utf8'));
     const animated = motion ? `avatars/bots/animated/${file}.svg` : null;
     if (motion) writeFileSync(animated, motion);
-    return { file, name: file[0].toUpperCase() + file.slice(1), ext: 'png', vector, animated };
+    return { file, name: file === "soundengineer" ? "Sound Engineer" : file[0].toUpperCase() + file.slice(1), ext: 'png', vector, animated };
   });
   mkdirSync('avatars/matrix', { recursive: true });
   catalog.matrix = matrix.map(({ name, svg }) => {
