@@ -3,7 +3,7 @@
 // the same name always gives the same avatar. Everything moves only on hover.
 // Hover works when the SVG is inline, in <object>, or opened directly; an <img> tag shows the still frame.
 // Usage: node generate.mjs [Name ...]   (no names = built-in list)
-import { mkdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readdirSync, writeFileSync } from 'node:fs';
 import assert from 'node:assert';
 
 const K = '#1d1b2c'; // ink
@@ -263,15 +263,25 @@ for (const style of Object.keys(STYLES)) {
   }
   cards += '</div>';
 }
+// older sets already in avatars/ (e.g. the DiceBear download) are listed too; this script never deletes them
+const others = readdirSync('avatars', { withFileTypes: true }).filter(d => d.isDirectory() && !STYLES[d.name]).map(d => d.name).sort();
+for (const style of others) {
+  cards += `<h2 id="${style}">${style.replaceAll('-', ' ')} <small>DiceBear</small></h2><div class="grid">`;
+  for (const f of readdirSync(`avatars/${style}`).filter(f => f.endsWith('.svg')).sort()) {
+    const n = esc(f.slice(0, -4));
+    cards += `<figure><img src="avatars/${style}/${f}" alt="${n}" loading="lazy"><figcaption><a href="avatars/${style}/${f}">${n}</a></figcaption></figure>`;
+  }
+  cards += '</div>';
+}
 writeFileSync('index.html', `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Avatars</title>
 <style>body{font:14px system-ui,sans-serif;margin:0;background:#f4f4f5;color:#18181b}
-nav{position:sticky;top:0;z-index:1;background:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;border-bottom:1px solid #e4e4e7}
+nav{position:sticky;top:0;z-index:1;background:#fff;padding:12px 16px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;border-bottom:1px solid #e4e4e7}
 nav a{color:inherit;text-decoration:none;padding:4px 12px;border-radius:99px;background:#f4f4f5;text-transform:capitalize}
 nav span{margin-left:auto;color:#71717a}h2{margin:24px 16px 8px;text-transform:capitalize}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:12px;padding:0 16px 16px}
-figure{margin:0;text-align:center}figure svg{display:block;width:100%;height:auto;border-radius:18px}
+figure{margin:0;text-align:center}figure svg,figure img{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:18px;background:#fff}h2 small{font-weight:400;color:#a1a1aa}
 figcaption a{color:#52525b;text-decoration:none}${CSS}</style>
-<nav>${Object.keys(STYLES).map(s => `<a href="#${s}">${s}</a>`).join('')}<a href="dicebear.html">DiceBear set</a><span>Hover an avatar to animate</span></nav>${cards}`);
+<nav>${[...Object.keys(STYLES), ...others].map(s => `<a href="#${s}">${s.replaceAll("-", " ")}</a>`).join("")}<span>Hover an avatar to animate</span></nav>${cards}`);
 
 // self-check: deterministic, square, and every name looks different within a style
 for (const style of Object.keys(STYLES)) {
