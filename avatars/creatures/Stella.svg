@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="a" role="img" aria-label="Stella"><style>.a *{transform-box:fill-box}.a .hd{transform-box:view-box;transform-origin:50px 84px}
+.bd,.t,.el,.er,.h{transform-origin:50% 100%}.e,.ry{transform-origin:50% 50%}
+.hw{transform:translateY(36px);transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.a:hover .bd{animation:bob .8s ease-in-out infinite}.a:hover .hd{animation:tilt 1.6s ease-in-out infinite}
+.a:hover .e{animation:blink 1.6s .1s infinite}.a:hover .p{animation:look 1.6s ease-in-out infinite}
+.a:hover .br{animation:brow 1.6s ease-in-out infinite}.a:hover .t{animation:wob .5s ease-in-out infinite alternate}
+.a:hover .el{animation:twL .9s infinite}.a:hover .er{animation:twR .9s .15s infinite}
+.a:hover .hw{transform:none}.a:hover .h{animation:wave .35s ease-in-out infinite alternate}
+.a:hover .bg{animation:drift 2s linear infinite}.a:hover .ry{animation:spin 10s linear infinite}
+@keyframes bob{0%,100%{transform:none}25%{transform:scale(1.05,.95)}60%{transform:translateY(-4px) scale(.97,1.03)}}
+@keyframes tilt{0%,100%{transform:none}30%{transform:rotate(-5deg)}70%{transform:rotate(4deg)}}
+@keyframes blink{0%,8%,14%,100%{transform:none}11%{transform:scaleY(.1)}}
+@keyframes look{0%,100%{transform:none}30%,45%{transform:translateX(-2px)}70%,85%{transform:translateX(2px)}}
+@keyframes brow{0%,100%{transform:none}20%,40%{transform:translateY(-2.5px)}}
+@keyframes wob{from{transform:rotate(-10deg)}to{transform:rotate(10deg)}}
+@keyframes twL{0%,60%,100%{transform:none}70%{transform:rotate(-14deg)}80%{transform:rotate(4deg)}}
+@keyframes twR{0%,60%,100%{transform:none}70%{transform:rotate(14deg)}80%{transform:rotate(-4deg)}}
+@keyframes wave{from{transform:rotate(-18deg)}to{transform:rotate(18deg)}}
+@keyframes drift{to{transform:translate(-10px,-10px)}}@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.a *{animation:none!important;transition:none!important}}</style><rect width="100" height="100" fill="#e7f5ff"/><defs><pattern id="pz3dsfd" width="10" height="10" patternUnits="userSpaceOnUse"><path d="M0 0h5v5H0zM5 5h5v5H5z" fill="#1d1b2c"/></pattern></defs><g class="bg"><rect x="-10" y="-10" width="130" height="130" fill="url(#pz3dsfd)" opacity="0.08"/></g><g class="bd"><g class="el"><path d="M25 48Q25 36 18 28" fill="none" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="18" cy="26" r="4" fill="#e599f7" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><g class="er"><path d="M75 48Q75 36 82 28" fill="none" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="82" cy="26" r="4" fill="#e599f7" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g><path d="M16 112V64c0-22 14-26 34-26s34 4 34 26v48z" transform="translate(4 2)" fill="#1d1b2c" opacity=".14"/><path d="M16 112V64c0-22 14-26 34-26s34 4 34 26v48z" fill="#a9e34b" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g transform="translate(50 64)"><ellipse cx="-18" cy="8" rx="4" ry="2.5" fill="#ff6b8b" opacity=".4"/><ellipse cx="18" cy="8" rx="4" ry="2.5" fill="#ff6b8b" opacity=".4"/><g class="e"><circle cy="-2" r="10" fill="#fff" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><g class="p"><circle cx="1" cy="-1" r="4.6" fill="#1d1b2c"/><circle cx="2.6" cy="-2.6" r="1.5" fill="#fff"/></g></g><path d="M-5 11h10" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g></g><g class="hw"><g class="h"><path d="M74 108Q80 96 84 88" fill="none" stroke="#1d1b2c" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><path d="M74 108Q80 96 84 88" fill="none" stroke="#a9e34b" stroke-width="4.5" stroke-linecap="round"/><circle cx="85" cy="84" r="6.5" fill="#a9e34b" stroke="#1d1b2c" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></g></g></svg>
