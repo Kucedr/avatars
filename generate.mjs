@@ -5,11 +5,12 @@
 // Usage: node generate.mjs [Name ...]   (no names = built-in list)
 import { mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { matrix } from './matrix.mjs';
+import { ROLES, agent } from './agents.mjs';
 import assert from 'node:assert';
 
 import { ink as K, paper as PAPER, accentFor } from './palette.mjs';
 
-const CSS = `.a *{transform-box:fill-box}.a .hd{transform-box:view-box;transform-origin:50px 84px}
+const CSS = `.a :is(.bd,.t,.el,.er,.e){transform-box:fill-box}.a .hd{transform-box:view-box;transform-origin:50px 84px}
 .bd,.t,.el,.er{transform-origin:50% 100%}.e{transform-origin:50% 50%}
 .a:hover .bd{animation:bob .8s ease-in-out infinite}.a:hover .hd{animation:tilt 1.6s ease-in-out infinite}
 .a:hover .e{animation:blink 1.6s .1s infinite}
@@ -161,9 +162,9 @@ function person(r, seed) {
   return background(bg) + back + bust + `<g class="hd">${ears}${head}${gaze}${glasses}${nose}${mouth}${hairline}</g>`;
 }
 // ---------- output ----------
-const STYLES = { people: person, creatures: creature };
+const STYLES = { people: person, creatures: creature, agents: agent };
 function avatar(style, name, standalone = true) {
-  const h = hash(style + ':' + name), body = STYLES[style](rng(h), h);
+  const h = hash(style + ':' + name), body = STYLES[style](rng(h), h, name);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="a" role="img" aria-label="${esc(name)}">` +
     (standalone ? `<style>${CSS}</style>` : '') + body + '</svg>';
 }
@@ -181,13 +182,14 @@ Selma Sergio Sofia Sophie Stella Suki Tara Teo Theo Thiago Tomas Uma Valentina V
 Xavier Xia Yara Yasmin Yuki Yusuf Zain Zara Zeke Zoe Zion`.split(/\s+/);
 const diceOnly = process.argv[2] === '--dicebear-only';
 const names = [...new Set(process.argv.slice(2).length ? process.argv.slice(2) : NAMES)];
+const namesFor = style => style === 'agents' ? Object.keys(ROLES) : names; // agents have their own cast
 
 const catalog = {};
 for (const style of diceOnly ? [] : Object.keys(STYLES)) {
   mkdirSync(`avatars/${style}`, { recursive: true });
-  catalog[style] = names.map(name => {
+  catalog[style] = namesFor(style).map(name => {
     writeFileSync(`avatars/${style}/${file(name)}.svg`, avatar(style, name));
-    return { name, file: file(name), svg: avatar(style, name, false) };
+    return { name, file: file(name), svg: avatar(style, name, false), role: ROLES[name]?.[0] };
   });
 }
 if (!diceOnly) {
@@ -210,15 +212,16 @@ function gallery(path, data) {
   writeFileSync(path, template.replace('/* avatar styles */', CSS)
     .replace('/* catalog */{}', () => JSON.stringify(data).replaceAll('<', '\\u003c')));
 }
-if (!diceOnly) gallery('index.html', { people: catalog.people, creatures: catalog.creatures, matrix: catalog.matrix });
+if (!diceOnly) gallery('index.html', { people: catalog.people, creatures: catalog.creatures, agents: catalog.agents, matrix: catalog.matrix });
 gallery('dicebear.html', Object.fromEntries(Object.entries(catalog).filter(([style]) => dicebear.includes(style))));
 
 // self-check: deterministic, square, and every name looks different within a style
 for (const style of diceOnly ? [] : Object.keys(STYLES)) {
-  assert.equal(avatar(style, names[0]), avatar(style, names[0]));
-  const looks = names.map(n => avatar(style, n).replace(/aria-label="[^"]*"|p[0-9a-z]+(?=[")])/g, ''));
+  const list = namesFor(style);
+  assert.equal(avatar(style, list[0]), avatar(style, list[0]));
+  const looks = list.map(n => avatar(style, n).replace(/aria-label="[^"]*"|p[0-9a-z]+(?=[")])/g, ''));
   assert(looks.every(s => !s.includes('NaN') && s.startsWith('<svg') && s.includes('viewBox="0 0 100 100"')));
   const dupes = looks.length - new Set(looks).size;
   if (dupes) console.warn(`${style}: ${dupes} look-alike avatar(s)`);
 }
-if (!diceOnly) console.log(`${names.length * 2 + matrix.length} avatars in index.html`);
+if (!diceOnly) console.log(`${names.length * 2 + namesFor('agents').length + matrix.length} avatars in index.html`);

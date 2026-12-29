@@ -90,7 +90,7 @@ nav{flex-wrap:nowrap;overflow-x:auto;padding:5px;margin:0 -5px}
 </dialog>
 <script>
 const catalog = /* catalog */{};
-const labels = {people:"People", creatures:"Creatures", matrix:"Matrix", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
+const labels = {people:"People", creatures:"Creatures", agents:"Agents", matrix:"Matrix", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
 const $ = selector => document.querySelector(selector);
 const paths = {
   heart:"M20.5 5.5a5.4 5.4 0 0 0-7.6 0L12 6.4l-.9-.9a5.4 5.4 0 0 0-7.6 7.6L12 21l8.5-7.9a5.4 5.4 0 0 0 0-7.6Z",
@@ -113,7 +113,7 @@ const queues = groups.map((group,j)=>{
   const offset = styles[j]==="matrix" ? 0 : (j*13)%group.length;
   return group.slice(offset).concat(group.slice(0,offset));
 });
-const order = catalog.people ? ["people","creatures","matrix","people","creatures"] : styles;
+const order = catalog.people ? ["people","creatures","agents","matrix","people","creatures"] : styles;
 while(queues.some(queue=>queue.length)){
   for(const style of order){
     const item = queues[styles.indexOf(style)].shift();
@@ -152,7 +152,7 @@ function art(a){
 }
 function preview(a){
   $("dialog .art").innerHTML=art(a);
-  $("#name").textContent=a.name+" · "+labels[a.style];
+  $("#name").textContent=a.name+" · "+(a.role??labels[a.style]);
   $("dialog a").href=a.url;
   $("dialog a").download=a.style+"-"+(a.file??a.name)+".svg";
   modal.showModal();
@@ -175,7 +175,7 @@ function render(amount=48){
   const query=input.value.trim().toLowerCase();
   const source=current ? groups[styles.indexOf(current)] : all;
   matches=source.filter(a=>(!onlySaved||favorites.has(a.url))&&
-    (a.name+" "+labels[a.style]+" "+a.style).toLowerCase().includes(query));
+    (a.name+" "+(a.role??"")+" "+labels[a.style]+" "+a.style).toLowerCase().includes(query));
   for(const b of $("nav").children) b.setAttribute("aria-pressed",b.dataset.style===current);
   updateSaved();
   $("#count").textContent=matches.length+(onlySaved?" favorite":" avatar")+(matches.length===1?"":"s");
