@@ -1,11 +1,12 @@
-// DiceBear Landscape and Squircles, CC0 1.0. https://www.dicebear.com/styles/
+// DiceBear Landscape, Squircles and Waves, CC0 1.0. https://www.dicebear.com/styles/
 // Reuse the existing originals and fetch only missing seeds.
 import {existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import {execFileSync} from 'node:child_process';
 
 export const hoverStyles = {
   squircles: 'Dries Ida Ciara Elba Bodie Edith Agnes Rania Aster Basil Cleo Dune Ember Fern Gale Halo Indigo Jasper Kestrel Lyra Moss Nova Opal Pearl Quartz Reed Sol Terra Umber Vega Willow Zephyr',
-  landscape: 'Duncan Isaac Cedric Emil Bram Eden Rocco Aspen Brook Canyon Delta Everest Fjord Glen Hazelwood Isle Juniper Kilimanjaro Lagoon Mesa Nimbus Oasis Pine Rain Ridge Sierra Summit Tundra Vale Willow Yarrow Zephyr'
+  landscape: 'Duncan Isaac Cedric Emil Bram Eden Rocco Aspen Brook Canyon Delta Everest Fjord Glen Hazelwood Isle Juniper Kilimanjaro Lagoon Mesa Nimbus Oasis Pine Rain Ridge Sierra Summit Tundra Vale Willow Yarrow Zephyr',
+  waves: 'Dov Iva Cyrus Eloise Brody Evelyn Ari Rania Aqua Bay Breeze Cascade Coral Cove Current Drift Foam Harbor Lagoon Marina Mist Ocean Pearl Reef Ripple Sail Shell Shore Spray Surf Tide Triton'
 };
 
 for (const [style, extra] of Object.entries(hoverStyles)) {
