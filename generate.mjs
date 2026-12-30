@@ -24,12 +24,10 @@ if (!diceOnly) {
     return { file, name: file === "soundengineer" ? "Sound Engineer" : file[0].toUpperCase() + file.slice(1), ext: 'png', vector, animated };
   });
 }
-const dicebear = [...Object.keys(hoverStyles), 'cats', 'dogs', 'sprouts', 'voxel-bot', 'gaze', 'moods'];
-for (const style of dicebear) {
-  const dir = style in hoverStyles ? `avatars/${style}/hover` : `avatars/${style}`;
-  mkdirSync(dir, { recursive: true });
-  const files = readdirSync(dir).filter(f => f.endsWith('.svg')).sort();
-  if (files.length) catalog[style] = files.map(f => ({ name: f.slice(0, -4), hover: style in hoverStyles || undefined }));
+const dicebear = {};
+for (const style of Object.keys(hoverStyles)) {
+  const files = readdirSync(`avatars/${style}/hover`).filter(f => f.endsWith('.svg')).sort();
+  dicebear[style] = files.map(f => ({ name: f.slice(0, -4), hover: true }));
 }
 const template = readFileSync('gallery.html', 'utf8');
 function gallery(path, data) {
@@ -37,9 +35,8 @@ function gallery(path, data) {
   writeFileSync(path, template.replace('/* catalog */{}', () => JSON.stringify(data).replaceAll('<', '\\u003c')));
 }
 if (!diceOnly) {
-  const main = { bots: catalog.bots, agents: catalog.agents };
-  for (const style of Object.keys(hoverStyles)) main[style] = catalog[style];
+  const main = { bots: catalog.bots, agents: catalog.agents, ...dicebear };
   gallery('index.html', main);
   console.log(Object.values(main).flat().length + ' avatars in index.html');
 }
-gallery('dicebear.html', Object.fromEntries(Object.entries(catalog).filter(([style]) => dicebear.includes(style))));
+gallery('dicebear.html', dicebear);

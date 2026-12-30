@@ -93,7 +93,7 @@ nav{flex-wrap:nowrap;overflow-x:auto;padding:5px;margin:0 -5px}
 </dialog>
 <script>
 const catalog = /* catalog */{};
-const labels = {squircles:"Squircles", landscape:"Landscape", waves:"Waves", bots:"Bots", agents:"Agents", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
+const labels = {squircles:"Squircles", landscape:"Landscape", waves:"Waves", bots:"Bots", agents:"Agents"};
 const $ = selector => document.querySelector(selector);
 const paths = {
   heart:"M20.5 5.5a5.4 5.4 0 0 0-7.6 0L12 6.4l-.9-.9a5.4 5.4 0 0 0-7.6 7.6L12 21l8.5-7.9a5.4 5.4 0 0 0 0-7.6Z",
@@ -126,7 +126,7 @@ const input=$("input"), grid=$("#grid"), modal=$("dialog"), saved=$("#saved");
 let favorites=new Set(), onlySaved=false, current="", matches=[], shown=0;
 try { favorites=new Set(JSON.parse(localStorage.getItem("avatarFavorites") || "[]")) } catch {}
 $("#other").href=catalog.bots?"dicebear.html":"index.html";
-$("#other").textContent=catalog.bots?"More colorful avatars":"Back to Avatar Club";
+$("#other").textContent=catalog.bots?"DiceBear collection":"Back to Avatar Club";
 $("#credits").hidden=!!catalog.bots;
 if(!catalog.bots) $("h1").textContent="DiceBear avatars";
 $("label").insertAdjacentHTML("afterbegin",icon("search"));
