@@ -93,7 +93,7 @@ nav{flex-wrap:nowrap;overflow-x:auto;padding:5px;margin:0 -5px}
 </dialog>
 <script>
 const catalog = /* catalog */{};
-const labels = {squircles:"Squircles", landscape:"Landscape", waves:"Waves", bots:"Bots", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
+const labels = {squircles:"Squircles", landscape:"Landscape", waves:"Waves", bots:"Bots", agents:"Agents", cats:"Cats", dogs:"Dogs", sprouts:"Sprouts", "voxel-bot":"Robots", gaze:"Gaze", moods:"Moods"};
 const $ = selector => document.querySelector(selector);
 const paths = {
   heart:"M20.5 5.5a5.4 5.4 0 0 0-7.6 0L12 6.4l-.9-.9a5.4 5.4 0 0 0-7.6 7.6L12 21l8.5-7.9a5.4 5.4 0 0 0 0-7.6Z",
@@ -162,12 +162,12 @@ function preview(a){
   const artwork=$("dialog .art");
   artwork.innerHTML=art({...a,url:still});
   artwork.onpointerenter=artwork.onpointerleave=artwork.onpointercancel=null;
-  if(a.animated || a.hover) hoverAvatar(artwork,url);
+  if(a.animated || a.hover || a.style==="agents") hoverAvatar(artwork,url);
   const original=$("#original");
   original.hidden=!a.vector;
   original.href=a.url;
   original.download=a.style+"-"+a.file+".png";
-  $("#name").textContent=a.name+" · "+labels[a.style];
+  $("#name").textContent=a.name+" · "+(a.role??labels[a.style]);
   $("dialog a").href=url;
   const ext=a.vector ? "svg" : (a.ext ?? "svg");
   $("dialog a").innerHTML=icon("download")+(a.animated?"Download animated SVG":"Download "+ext.toUpperCase());
@@ -193,7 +193,7 @@ function append(amount){
     card.innerHTML='<button class="tile"><span class="art">'+art(a)+'</span></button><figcaption><span></span><button class="heart"></button></figcaption>';
     const tile=card.querySelector(".tile");
     tile.setAttribute("aria-label","Preview "+a.name+" · "+labels[a.style]);
-    if(a.animated || a.hover) hoverAvatar(tile,a.animated || a.url);
+    if(a.animated || a.hover || a.style==="agents") hoverAvatar(tile,a.animated || a.url);
     tile.onclick=()=>preview(a);
     card.querySelector("figcaption span").textContent=a.name;
     heart(card.querySelector(".heart"),a);
@@ -206,7 +206,7 @@ function render(amount=48){
   const query=input.value.trim().toLowerCase();
   const source=current ? groups[styles.indexOf(current)] : all;
   matches=source.filter(a=>(!onlySaved||favorites.has(a.url))&&
-    (a.name+" "+labels[a.style]+" "+a.style).toLowerCase().includes(query));
+    (a.name+" "+(a.role??"")+" "+labels[a.style]+" "+a.style).toLowerCase().includes(query));
   for(const b of $("nav").children) b.setAttribute("aria-pressed",b.dataset.style===current);
   updateSaved();
   $("#count").textContent=matches.length+(onlySaved?" favorite":" avatar")+(matches.length===1?"":"s");
